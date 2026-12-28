@@ -1,0 +1,2 @@
+-- Apply with: npm run migrate:category-fields
+-- This migration is documented for environments that manage schema changes externally.

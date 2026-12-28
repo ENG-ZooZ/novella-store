@@ -1,0 +1,8 @@
+{
+  "name": "NOVELLA — The Art of Fragrance",
+  "description": "Luxury perfume e-commerce house and atelier management platform. Timeless fragrances crafted with intention.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,32 @@
+﻿node_modules/
+dist/
+build/
+dev-dist/
+coverage/
+.vercel/
+.vscode/
+.DS_Store
+*.log
+
+# Environment secrets
+.env*
+!.env.example
+
+# Local backups
+/backups/
+/recovery-backup-*/
+/db/backups/
+
+# Local database files
+*.sqlite
+*.sqlite3
+*.db
+
+# Temporary files
+*.tmp
+*.bak
+
+scripts/check-admin-password.ts
+scripts/create-admin.ts
+scripts/reset-second-admin-password.ts
+scripts/reset-super-admin-password.ts
