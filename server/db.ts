@@ -29,6 +29,9 @@ export const pool: Pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
   timezone: '+00:00',
+  ssl: process.env.DB_SSL === 'true'
+    ? { minVersion: 'TLSv1.2' }
+    : undefined,
 });
 
 export async function initializeDatabase(): Promise<void> {
