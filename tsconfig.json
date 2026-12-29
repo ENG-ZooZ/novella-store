@@ -24,9 +24,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "exclude": [
-  "node_modules",
-  "dist",
-  "recovery-backup-20261218"
-]
+  "exclude": ["node_modules", "dist", "cloudflare", ".wrangler", "recovery-backup-*", "backups"]
 }
