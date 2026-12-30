@@ -1,6 +1,6 @@
 
 import type { Express, Request, Response } from 'express';
-import { createNovellaApp } from '../server.ts';
+import { createNovellaApp } from '../novella-server.ts';
 
 let appPromise: Promise<Express> | undefined;
 

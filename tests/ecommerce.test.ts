@@ -205,7 +205,7 @@ async function getFinancialReport(): Promise<FinancialReport> {
 
 before(async () => {
   // Import only AFTER setting NODE_ENV and DB_NAME.
-  const { createNovellaApp } = await import('../server.ts');
+  const { createNovellaApp } = await import('../novella-server.ts');
 
   const app = await createNovellaApp({
     skipFrontend: true,
