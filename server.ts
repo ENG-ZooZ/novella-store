@@ -83,7 +83,10 @@ export async function createNovellaApp(options?: { skipFrontend?: boolean }): Pr
   return app;
 }
 
-if (process.env.NOVELLA_NO_LISTEN !== 'true') {
+if (
+  process.env.NOVELLA_NO_LISTEN !== 'true' &&
+  !process.env.VERCEL
+) {
   const port = Number(process.env.PORT) || 3000;
   createNovellaApp()
     .then((app) => {

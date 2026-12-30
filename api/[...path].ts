@@ -1,17 +1,25 @@
-﻿import express from 'express';
 
-process.env.NOVELLA_NO_LISTEN = 'true';
+import type { Express, Request, Response } from 'express';
+import { createNovellaApp } from '../server.ts';
 
-let appPromise: Promise<express.Express> | undefined;
+let appPromise: Promise<Express> | undefined;
 
 export default async function handler(
-  req: express.Request,
-  res: express.Response
+  req: Request,
+  res: Response
 ) {
-  const { createNovellaApp } = await import('../server.ts');
+  try {
+    appPromise ??= createNovellaApp({ skipFrontend: true });
 
-  appPromise ??= createNovellaApp({ skipFrontend: true });
+    const app = await appPromise;
+    return app(req, res);
+  } catch (error) {
+    console.error('NOVELLA API initialization failed:', error);
 
-  const app = await appPromise;
-  return app(req, res);
+    if (!res.headersSent) {
+      return res.status(500).json({
+        error: 'NOVELLA API initialization failed.'
+      });
+    }
+  }
 }
