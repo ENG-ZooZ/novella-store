@@ -1,3 +1,4 @@
+import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -227,33 +228,38 @@ adminRouter.put('/me', adminAuthLimiter, async (req: AuthenticatedRequest, res) 
 
 // Product image upload: accepts the data URL sent by AdminProductsPanel.
 adminRouter.post('/upload', requireAdminAuth, async (req, res) => {
-  const dataUrl = typeof req.body?.dataUrl === 'string' ? req.body.dataUrl : '';
-  const match = dataUrl.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
-  if (!match) {
-    res.status(400).json({ error: 'Please upload a valid PNG, JPEG, or WEBP image.' });
-    return;
-  }
-
-  const mimeType = match[1];
-  const imageBuffer = Buffer.from(match[2], 'base64');
-  if (!imageBuffer.length || imageBuffer.length > 5 * 1024 * 1024) {
-    res.status(400).json({ error: 'Image must be no larger than 5 MB.' });
-    return;
-  }
-
-  const extension = mimeType === 'image/jpeg' ? 'jpg' : mimeType === 'image/png' ? 'png' : 'webp';
-  const uploadsDir = path.resolve(process.cwd(), 'public', 'uploads');
   try {
-    fs.mkdirSync(uploadsDir, { recursive: true });
-    const fileName = `product-${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${extension}`;
-    fs.writeFileSync(path.join(uploadsDir, fileName), imageBuffer, { flag: 'wx' });
-    res.status(201).json({ url: `/uploads/${fileName}`, imageUrl: `/uploads/${fileName}` });
-  } catch {
-    res.status(500).json({ error: 'Unable to save the uploaded image.' });
+    const auth = (req as AuthenticatedRequest).auth;
+    if (!auth) {
+      res.status(401).json({ error: 'Admin authentication required.' });
+      return;
+    }
+
+    const body = req.body as HandleUploadBody;
+
+    const response = await handleUpload({
+      body,
+      request: req,
+      onBeforeGenerateToken: async (pathname) => {
+        if (!pathname.startsWith('products/')) {
+          throw new Error('Invalid upload destination.');
+        }
+
+        return {
+          allowedContentTypes: ['image/png', 'image/jpeg', 'image/webp'],
+          maximumSizeInBytes: 5 * 1024 * 1024,
+          addRandomSuffix: true,
+        };
+      },
+    });
+
+    res.status(200).json(response);
+  } catch (error) {
+    res.status(400).json({
+      error: error instanceof Error ? error.message : 'Unable to authorize image upload.',
+    });
   }
 });
-
-
 const PRODUCT_COLLECTION_KEYS = ['men_summer', 'men_winter', 'women', 'unisex', 'none'] as const;
 type ProductCollectionKey = typeof PRODUCT_COLLECTION_KEYS[number];
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { upload } from '@vercel/blob/client';
 import { Archive, ArchiveRestore, Edit2, Plus, Trash2, Upload, X, Search, Package, ImagePlus, Sparkles } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import type { Category, Product } from '../../types';
@@ -62,7 +63,7 @@ const getProductStock = (product: Product) => {
 const FALLBACK_IMAGE = '';
 
 export function AdminProductsPanel({ products, categories, onRefresh }: Props) {
-  const { apiFetch, showToast } = useStore();
+  const { apiFetch, showToast, adminToken } = useStore();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'archived'>('active');
   const [modalOpen, setModalOpen] = useState(false);
@@ -194,20 +195,27 @@ export function AdminProductsPanel({ products, categories, onRefresh }: Props) {
     try {
       const uploaded: string[] = [];
       for (const file of validFiles) {
-        const dataUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result));
-          reader.onerror = () => reject(new Error(`Failed to read ${file.name}.`));
-          reader.readAsDataURL(file);
+        if (!adminToken) {
+          throw new Error('Your admin session has expired. Please sign in again.');
+        }
+
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+        const pathname = `products/product-${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+
+        const blob = await upload(pathname, file, {
+          access: 'public',
+          handleUploadUrl: '/api/admin/upload',
+          contentType: file.type,
+          headers: {
+            Authorization: `Bearer ${adminToken}`,
+          },
         });
-        const res = await apiFetch<{ url?: string; imageUrl?: string }>('/api/admin/upload', {
-          method: 'POST',
-          useAdminAuth: true,
-          body: JSON.stringify({ dataUrl }),
-        });
-        const uploadedUrl = res.url || res.imageUrl;
-        if (!uploadedUrl) throw new Error(`Upload returned no URL for ${file.name}.`);
-        uploaded.push(uploadedUrl);
+
+        if (!blob.url) {
+          throw new Error(`Upload returned no URL for ${file.name}.`);
+        }
+
+        uploaded.push(blob.url);
       }
 
       setImageUrls((current) => [...current, ...uploaded].filter((url, index, all) => Boolean(url) && all.indexOf(url) === index));
