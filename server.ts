@@ -2,7 +2,6 @@ import 'dotenv/config';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'fs';
 import path from 'path';
-import { createServer as createViteServer } from 'vite';
 import { initializeDatabase } from './server/db.ts';
 import { adminRouter } from './server/routes/admin.ts';
 import { authRouter } from './server/routes/auth.ts';
@@ -51,10 +50,13 @@ export async function createNovellaApp(options?: { skipFrontend?: boolean }): Pr
         res.sendFile(path.join(distDir, 'index.html'));
       });
     } else {
+      const { createServer: createViteServer } = await import('vite');
+
       const vite = await createViteServer({
         server: { middlewareMode: true },
         appType: 'spa',
       });
+
       app.use(vite.middlewares);
     }
   }
