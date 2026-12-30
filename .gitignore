@@ -30,3 +30,4 @@ scripts/check-admin-password.ts
 scripts/create-admin.ts
 scripts/reset-second-admin-password.ts
 scripts/reset-super-admin-password.ts
+.vercel
