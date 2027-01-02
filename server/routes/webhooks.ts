@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { Router, type Request } from 'express';
-import { pool } from '../db.ts';
-import { verifyTimingSafeString } from '../security.ts';
+import { pool } from '../db';
+import { verifyTimingSafeString } from '../security';
 
 export const webhooksRouter = Router();
 
