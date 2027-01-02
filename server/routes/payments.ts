@@ -1,19 +1,18 @@
 import { Router } from 'express';
-import type { RowDataPacket, ResultSetHeader } from 'mysql2/promise';
-import { pool } from '../db';
+import { pool, type RowDataPacket, type ResultSetHeader } from '../db.js';
 import {
   type AuthenticatedRequest,
   createRateLimiter,
   optionalCustomerAuth,
   resolvePublicBaseUrl,
-} from '../security';
+} from '../security.js';
 import {
   createPaymobCardSession,
   getPaymobConfigurationStatus,
   normalizeCardBrand,
   verifyPaymobHmac,
-} from '../services/paymob';
-import type { OrderRow } from '../services/orders';
+} from '../services/paymob.js';
+import type { OrderRow } from '../services/orders.js';
 
 export const paymentsRouter = Router();
 const webhookLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120, keyPrefix: 'paymob_webhook' });

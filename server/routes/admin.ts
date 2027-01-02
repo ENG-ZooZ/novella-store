@@ -3,8 +3,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { Router } from 'express';
-import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import { pool } from '../db';
+import { pool, type ResultSetHeader, type RowDataPacket } from '../db.js';
 import {
   type AuthenticatedRequest,
   createRateLimiter,
@@ -17,10 +16,10 @@ import {
   signAuthToken,
   verifyPassword,
   verifyTimingSafeString,
-} from '../security';
-import { createDatabaseBackup, listDatabaseBackups } from '../services/backup';
-import { getPaymobConfigurationStatus } from '../services/paymob';
-import { getNotificationConfigurationStatus } from '../services/notifications';
+} from '../security.js';
+import { createDatabaseBackup, listDatabaseBackups } from '../services/backup.js';
+import { getPaymobConfigurationStatus } from '../services/paymob.js';
+import { getNotificationConfigurationStatus } from '../services/notifications.js';
 
 export const adminRouter = Router();
 const adminAuthLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 20, keyPrefix: 'admin_auth' });
@@ -268,10 +267,12 @@ async function ensureProductCollectionsTable(): Promise<void> {
     CREATE TABLE IF NOT EXISTS product_collections (
       product_id INT NOT NULL,
       collection_key VARCHAR(40) NOT NULL,
-      PRIMARY KEY (product_id, collection_key),
-      INDEX idx_product_collections_key (collection_key)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+      PRIMARY KEY (product_id, collection_key)
+    )
   `);
+  await pool.execute(
+    'CREATE INDEX IF NOT EXISTS idx_product_collections_key ON product_collections (collection_key)'
+  );
 }
 
 function normalizeProductCollections(value: unknown): ProductCollectionKey[] {
@@ -289,7 +290,7 @@ async function saveProductCollections(
   console.log('[COLLECTIONS BEFORE SAVE]', { productId, collections });
 
   const [dbInfo] = await connection.execute(
-    'SELECT DATABASE() AS db, @@hostname AS host, @@port AS port'
+    'SELECT current_database() AS db'
   );
   console.log('[COLLECTIONS DATABASE]', dbInfo);
 
@@ -833,7 +834,7 @@ adminRouter.get('/orders', async (req, res) => {
     params.push(paymentMethod === 'cod' ? 'cash_on_delivery' : 'online');
   }
   if (search) {
-    conditions.push('(order_number LIKE ? OR customer_email LIKE ? OR customer_phone LIKE ?)');
+    conditions.push('(order_number ILIKE ? OR customer_email ILIKE ? OR customer_phone ILIKE ?)');
     const pattern = `%${search}%`;
     params.push(pattern, pattern, pattern);
   }
@@ -1016,7 +1017,7 @@ adminRouter.get('/customers', async (req, res) => {
   if (status === 'active') conditions.push('u.status=\'active\'');
   if (status === 'inactive') conditions.push('u.status=\'blocked\'');
   if (search) {
-    conditions.push('(u.full_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)');
+    conditions.push('(u.full_name ILIKE ? OR u.email ILIKE ? OR u.phone ILIKE ?)');
     const pattern = `%${search}%`;
     params.push(pattern, pattern, pattern);
   }
@@ -1343,7 +1344,8 @@ adminRouter.put('/settings', requireAdminRole(['super_admin', 'manager']), async
     await pool.execute(
       `INSERT INTO settings (setting_key, setting_value)
        VALUES (?, ?)
-       ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value), updated_at=CURRENT_TIMESTAMP`,
+       ON CONFLICT (setting_key)
+       DO UPDATE SET setting_value=EXCLUDED.setting_value, updated_at=CURRENT_TIMESTAMP`,
       [key, value]
     );
   }

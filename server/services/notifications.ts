@@ -1,5 +1,4 @@
-import type { RowDataPacket } from 'mysql2/promise';
-import { pool } from '../db';
+import { pool, type RowDataPacket } from '../db.js';
 
 export interface NotificationConfigurationStatus {
   configured: boolean;

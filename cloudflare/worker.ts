@@ -1,6 +1,6 @@
 ﻿import express from "express";
 import { httpServerHandler } from "cloudflare:node";
-import mysql from "mysql2/promise";
+import { Client } from "pg";
 
 const app = express();
 
@@ -12,37 +12,48 @@ app.get("/health", (_req, res) => {
 });
 
 app.get("/db-check", async (_req, res) => {
-  let connection;
+  let client: Client | undefined;
 
   try {
-    connection = await mysql.createConnection({
-      host: process.env.DB_HOST,
-      port: Number(process.env.DB_PORT || 4000),
-      user: process.env.DB_USER,
-      password: process.env.DB_PASSWORD,
-      database: process.env.DB_NAME,
-      ssl: { minVersion: "TLSv1.2" },
-      connectTimeout: 10000
-    });
+    const connectionString = process.env.DATABASE_URL;
+    client = new Client(
+      connectionString
+        ? {
+            connectionString,
+            ssl: { rejectUnauthorized: false },
+            connectionTimeoutMillis: 10000
+          }
+        : {
+            host: process.env.DB_HOST,
+            port: Number(process.env.DB_PORT || 5432),
+            user: process.env.DB_USER,
+            password: process.env.DB_PASSWORD,
+            database: process.env.DB_NAME,
+            ssl: { rejectUnauthorized: false },
+            connectionTimeoutMillis: 10000
+          }
+    );
+    await client.connect();
 
-    const [rows] = await connection.query("SELECT 1 AS ok");
+    const result = await client.query("SELECT 1 AS ok");
 
     res.json({
       status: "connected",
       database: "NOVELLA",
-      test: rows[0].ok
+      test: result.rows[0].ok
     });
   } catch (error) {
-    console.error("Database connection test failed:", error.code || error.name);
+    const code = (error as { code?: string }).code;
+    console.error("Database connection test failed:", code || error);
 
     res.status(503).json({
       status: "failed",
-      code: error.code || "CONNECTION_ERROR",
+      code: code || "CONNECTION_ERROR",
       message: "Database connection test failed"
     });
   } finally {
-    if (connection) {
-      await connection.end().catch(() => {});
+    if (client) {
+      await client.end().catch(() => {});
     }
   }
 });
