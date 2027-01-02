@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { Router } from 'express';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import { pool } from '../db.ts';
+import { pool } from '../db';
 import {
   type AuthenticatedRequest,
   createRateLimiter,
@@ -13,8 +13,8 @@ import {
   resolvePublicBaseUrl,
   signAuthToken,
   verifyPassword,
-} from '../security.ts';
-import { sendPasswordResetEmail } from '../services/notifications.ts';
+} from '../security';
+import { sendPasswordResetEmail } from '../services/notifications';
 
 export const authRouter = Router();
 const authLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 25, keyPrefix: 'customer_auth' });

@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import type { OrderRow } from './orders.ts';
+import type { OrderRow } from './orders';
 
 export interface PaymobConfigStatus {
   configured: boolean;

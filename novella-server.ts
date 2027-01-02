@@ -2,16 +2,38 @@ import 'dotenv/config';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'fs';
 import path from 'path';
-import { initializeDatabase } from './server/db.ts';
-import { adminRouter } from './server/routes/admin.ts';
-import { authRouter } from './server/routes/auth.ts';
-import { paymentsRouter } from './server/routes/payments.ts';
-import { publicRouter } from './server/routes/public.ts';
-import { webhooksRouter } from './server/routes/webhooks.ts';
-import { securityHeadersMiddleware } from './server/security.ts';
+import { initializeDatabase } from './server/db';
+import { adminRouter } from './server/routes/admin';
+import { authRouter } from './server/routes/auth';
+import { paymentsRouter } from './server/routes/payments';
+import { publicRouter } from './server/routes/public';
+import { webhooksRouter } from './server/routes/webhooks';
+import { securityHeadersMiddleware } from './server/security';
+
+// Express 4 does not forward rejected promises from async handlers to error middleware.
+function catchAsyncHandlers(router: express.Router): void {
+  for (const layer of (router as unknown as { stack: any[] }).stack) {
+    const handlers = layer.route ? layer.route.stack : [layer];
+    for (const entry of handlers) {
+      const handler = entry.handle;
+      if (!handler || handler.length === 4) continue;
+      entry.handle = (req: Request, res: Response, next: NextFunction) => {
+        try {
+          Promise.resolve(handler(req, res, next)).catch(next);
+        } catch (error) {
+          next(error);
+        }
+      };
+    }
+  }
+}
 
 export async function createNovellaApp(options?: { skipFrontend?: boolean }): Promise<express.Express> {
   await initializeDatabase();
+
+  for (const router of [adminRouter, authRouter, paymentsRouter, publicRouter, webhooksRouter]) {
+    catchAsyncHandlers(router);
+  }
 
   const app = express();
   app.set('trust proxy', 1);

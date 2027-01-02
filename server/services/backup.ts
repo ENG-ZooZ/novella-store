@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import type { RowDataPacket } from 'mysql2/promise';
-import { pool } from '../db.ts';
+import { pool } from '../db';
 
 export interface BackupEntry {
   filename: string;
