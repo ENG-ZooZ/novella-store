@@ -9,8 +9,14 @@ export interface BackupEntry {
 }
 
 export function getBackupsDir(): string {
-  const dir = path.resolve(process.cwd(), 'backups');
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  let dir = path.resolve(process.cwd(), 'backups');
+  try {
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  } catch {
+    // Vercel functions mount /var/task read-only; use writable /tmp instead.
+    dir = path.resolve('/tmp', 'novella-backups');
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  }
   return dir;
 }
 
