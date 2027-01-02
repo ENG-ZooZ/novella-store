@@ -42,10 +42,17 @@ if (process.env.NODE_ENV === 'test' && effectiveDbName !== 'novella_test') {
 const sslEnabled = process.env.DB_SSL === 'true'
   || /(?:^|[?&])sslmode=(?:require|verify-ca|verify-full)\b/i.test(DATABASE_URL);
 
+// pg-connection-string's sslmode overrides config.ssl with certificate verification.
+function connectionStringWithoutSslMode(url: string): string {
+  const parsed = new URL(url);
+  parsed.searchParams.delete('sslmode');
+  return parsed.toString();
+}
+
 const pgPool = new PgPool(
   DATABASE_URL
     ? {
-        connectionString: DATABASE_URL,
+        connectionString: connectionStringWithoutSslMode(DATABASE_URL),
         max: Number(process.env.DB_POOL_MAX ?? 10),
         ssl: sslEnabled ? { rejectUnauthorized: false } : undefined,
       }
