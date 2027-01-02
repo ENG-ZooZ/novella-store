@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { Router } from 'express';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import { pool } from '../db';
+import { pool } from '../db.js';
 import {
   type AuthenticatedRequest,
   createRateLimiter,
@@ -17,10 +17,10 @@ import {
   signAuthToken,
   verifyPassword,
   verifyTimingSafeString,
-} from '../security';
-import { createDatabaseBackup, listDatabaseBackups } from '../services/backup';
-import { getPaymobConfigurationStatus } from '../services/paymob';
-import { getNotificationConfigurationStatus } from '../services/notifications';
+} from '../security.js';
+import { createDatabaseBackup, listDatabaseBackups } from '../services/backup.js';
+import { getPaymobConfigurationStatus } from '../services/paymob.js';
+import { getNotificationConfigurationStatus } from '../services/notifications.js';
 
 export const adminRouter = Router();
 const adminAuthLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 20, keyPrefix: 'admin_auth' });

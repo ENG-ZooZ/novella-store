@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { Router } from 'express';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import { pool } from '../db';
+import { pool } from '../db.js';
 import {
   type AuthenticatedRequest,
   createRateLimiter,
@@ -10,10 +10,10 @@ import {
   normalizePhoneNumber,
   optionalCustomerAuth,
   resolvePublicBaseUrl,
-} from '../security';
-import { createPaymobCardSession, getPaymobConfigurationStatus } from '../services/paymob';
-import { recordOrderAudit, transitionOrderStatus } from '../services/orders';
-import { dispatchOrderStatusNotifications } from '../services/notifications';
+} from '../security.js';
+import { createPaymobCardSession, getPaymobConfigurationStatus } from '../services/paymob.js';
+import { recordOrderAudit, transitionOrderStatus } from '../services/orders.js';
+import { dispatchOrderStatusNotifications } from '../services/notifications.js';
 
 export const publicRouter = Router();
 

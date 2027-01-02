@@ -2,13 +2,13 @@ import 'dotenv/config';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'fs';
 import path from 'path';
-import { initializeDatabase } from './server/db';
-import { adminRouter } from './server/routes/admin';
-import { authRouter } from './server/routes/auth';
-import { paymentsRouter } from './server/routes/payments';
-import { publicRouter } from './server/routes/public';
-import { webhooksRouter } from './server/routes/webhooks';
-import { securityHeadersMiddleware } from './server/security';
+import { initializeDatabase } from './server/db.js';
+import { adminRouter } from './server/routes/admin.js';
+import { authRouter } from './server/routes/auth.js';
+import { paymentsRouter } from './server/routes/payments.js';
+import { publicRouter } from './server/routes/public.js';
+import { webhooksRouter } from './server/routes/webhooks.js';
+import { securityHeadersMiddleware } from './server/security.js';
 
 // Express 4 does not forward rejected promises from async handlers to error middleware.
 function catchAsyncHandlers(router: express.Router): void {
