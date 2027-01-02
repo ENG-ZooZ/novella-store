@@ -17,9 +17,11 @@ export default async function handler(
     console.error('NOVELLA API initialization failed:', error);
 
     if (!res.headersSent) {
-      return res.status(500).json({
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({
         error: 'NOVELLA API initialization failed.'
-      });
+      }));
     }
   }
 }
