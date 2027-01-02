@@ -17,7 +17,7 @@ const FEATURED_COLLECTIONS = [
   },
   {
     key: 'forHer',
-    image: '/src/assets/images/Forher.jpeg',
+    image: '/src/assets/images/ForHer.jpeg',
     href: '/perfumes?gender=women',
   },
   {

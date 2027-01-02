@@ -378,7 +378,7 @@ function validateProductPayload(body: Record<string, unknown>): { error?: string
       }
     }
   }
-  if (!cleanImages.length) cleanImages.push('/src/assets/images/collection_all_season_1796703600533.jpg');
+  if (!cleanImages.length) cleanImages.push('/src/assets/images/AllSeason&Unisex.jpeg');
   return { price: Number(basePrice.toFixed(2)), salePrice: parsedSale, sizes: validatedSizes, cleanImages };
 }
 

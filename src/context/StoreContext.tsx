@@ -70,7 +70,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   story_title: 'Crafted in Silence, Remembered Forever',
   story_body:
     'Born from an obsession with raw botanicals and patient maceration, NOVELLA composes small-batch Eau de Parfum and Extrait formulations in Grasse.',
-  story_image: '/src/assets/images/brand_story_atelier_1796703600812.jpg',
+  story_image: '/src/assets/images/winter.jpeg',
   show_best_sellers: 'true',
   show_new_arrivals: 'true',
   show_newsletter: 'true',
