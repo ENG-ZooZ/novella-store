@@ -304,7 +304,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, [adminToken, adminUser, basketKey]);
 
-  // Load public storefront data from MariaDB through the bootstrap API.
+  // Load public storefront data from PostgreSQL through the bootstrap API.
   const refreshBootstrap = useCallback(async () => {
     if (bootstrapRequestRef.current) {
       return bootstrapRequestRef.current;

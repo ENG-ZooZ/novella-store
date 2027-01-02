@@ -1,6 +1,5 @@
 import { Router } from 'express';
-import type { RowDataPacket, ResultSetHeader } from 'mysql2/promise';
-import { pool } from '../db.js';
+import { pool, type RowDataPacket, type ResultSetHeader } from '../db.js';
 import {
   type AuthenticatedRequest,
   createRateLimiter,

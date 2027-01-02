@@ -1,7 +1,6 @@
 import crypto from 'crypto';
 import { Router } from 'express';
-import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import { pool } from '../db.js';
+import { pool, type ResultSetHeader, type RowDataPacket } from '../db.js';
 import {
   type AuthenticatedRequest,
   createRateLimiter,
@@ -304,7 +303,7 @@ authRouter.post('/addresses', requireCustomerAuth, async (req: AuthenticatedRequ
     }
     const [result] = await connection.execute<ResultSetHeader>(
       `INSERT INTO addresses
-       (user_id, label, full_name, phone, city, address_details, notes, is_default)
+       (user_id, label, full_name, phone, city, street_address, notes, is_default)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         req.auth!.sub,

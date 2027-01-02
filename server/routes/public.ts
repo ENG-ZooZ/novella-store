@@ -1,7 +1,6 @@
 import crypto from 'crypto';
 import { Router } from 'express';
-import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import { pool } from '../db.js';
+import { pool, type ResultSetHeader, type RowDataPacket } from '../db.js';
 import {
   type AuthenticatedRequest,
   createRateLimiter,
@@ -41,10 +40,12 @@ async function ensureProductCollectionsTable(): Promise<void> {
     CREATE TABLE IF NOT EXISTS product_collections (
       product_id INT NOT NULL,
       collection_key VARCHAR(40) NOT NULL,
-      PRIMARY KEY (product_id, collection_key),
-      INDEX idx_product_collections_key (collection_key)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+      PRIMARY KEY (product_id, collection_key)
+    )
   `);
+  await pool.execute(
+    'CREATE INDEX IF NOT EXISTS idx_product_collections_key ON product_collections (collection_key)'
+  );
 }
 
 async function hydrateProducts(rows: RowDataPacket[]): Promise<RowDataPacket[]> {
@@ -312,7 +313,7 @@ publicRouter.get('/products', async (req, res) => {
   if (req.query.bestSeller === 'true') conditions.push('p.is_best_seller=1');
   if (search) {
     const pattern = `%${search}%`;
-    conditions.push('(p.name LIKE ? OR p.description LIKE ? OR p.fragrance_family LIKE ? OR p.top_notes LIKE ? OR p.heart_notes LIKE ? OR p.base_notes LIKE ?)');
+    conditions.push('(p.name ILIKE ? OR p.description ILIKE ? OR p.fragrance_family ILIKE ? OR p.top_notes ILIKE ? OR p.heart_notes ILIKE ? OR p.base_notes ILIKE ?)');
     params.push(pattern, pattern, pattern, pattern, pattern, pattern);
   }
 
@@ -895,7 +896,7 @@ publicRouter.post('/newsletter', contactLimiter, async (req, res) => {
   await pool.execute(
     `INSERT INTO newsletter_subscribers (email, status)
      VALUES (?, 'active')
-     ON DUPLICATE KEY UPDATE status='active'`,
+     ON CONFLICT (email) DO UPDATE SET status='active'`,
     [email]
   );
   res.json({ message: 'Subscribed successfully.' });
